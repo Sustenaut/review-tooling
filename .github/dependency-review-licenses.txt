@@ -2,9 +2,4 @@
 # the review job leaves these out of its license check, and no other.
 pkg:githubactions/Sustenaut/integrations/.github/workflows/scan.yml
 pkg:githubactions/Sustenaut/pubrel/.github/workflows/release.yml
-pkg:githubactions/Sustenaut/pubrules/.github/workflows/job-osv.yml
-pkg:githubactions/Sustenaut/pubrules/.github/workflows/job-python-audit.yml
-pkg:githubactions/Sustenaut/pubrules/.github/workflows/job-python-functional.yml
-pkg:githubactions/Sustenaut/pubrules/.github/workflows/job-review.yml
-pkg:githubactions/Sustenaut/pubrules/.github/workflows/job-sonar.yml
-pkg:githubactions/Sustenaut/pubrules/.github/workflows/job-tested.yml
+pkg:githubactions/Sustenaut/pubrules/.github/workflows/python-ci.yml
