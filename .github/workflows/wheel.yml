@@ -14,12 +14,18 @@ permissions:
 
 jobs:
   wheel:
-    if: github.event.workflow_run.conclusion == 'success'
+    # Only a passing run of a push: a run on a pull request, even one from a fork's
+    # branch named main, never reaches a job that can write.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        # main as it is now, never the triggering run's commit: the version it holds
+        # names the tag the wheel is built from.
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -31,5 +37,6 @@ jobs:
           wheel="review_tooling-$version-py3-none-any.whl"
           gh release view "v$version" >/dev/null 2>&1 || { echo "v$version is not released"; exit 0; }
           gh release view "v$version" --json assets --jq '.assets[].name' | grep -qx "$wheel" && { echo "$wheel is already attached"; exit 0; }
+          git checkout -q --detach "v$version"
           python -m pip wheel --no-deps . -w dist
           gh release upload "v$version" "dist/$wheel"
