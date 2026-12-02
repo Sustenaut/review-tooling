@@ -1,0 +1,72 @@
+# Written by `pubrules sync` from the ci block of pubrules.json. Do not edit:
+# change pubrules.json and run `pubrules sync`.
+name: ci
+
+on:
+  pull_request:
+  merge_group:
+  push: { branches: [main] }
+
+permissions:
+  contents: read
+
+# A pull request's new commit cancels its run in progress; a run on any
+# other event is never cancelled, nor replaced while it waits.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # pubrules' CI for this kind of repository: the jobs `plan` names for
+  # each event, each pubrules' own reusable workflow at the same commit,
+  # and `passed` (ci / passed), the check a ruleset requires.
+  ci:
+    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@195c88b36e30810e7edcc181ae5554c454ed0286 # v0.54.1
+    with:
+      plan: |
+        {
+          "on": {
+            "pull_request": {
+              "functional": "run",
+              "audit": "run",
+              "osv": "run",
+              "review": "run",
+              "sonar": "run"
+            },
+            "merge_group": {
+              "tested": "run",
+              "functional": "untested",
+              "audit": "untested",
+              "osv": "untested",
+              "review": "untested"
+            },
+            "push": {
+              "tested": "run",
+              "functional": "untested",
+              "audit": "untested",
+              "osv": "untested",
+              "sonar": "scan"
+            }
+          }
+        }
+      setup: "python -m venv .venv && .venv/bin/pip install --quiet --require-hashes -r tests/requirements.lock && .venv/bin/pip install --quiet -r requirements.lock"
+      test: ".venv/bin/python -m pytest -q tests"
+      sonar-args: "-Dsonar.sources=review_tooling,review-site/review"
+      layout: "-Dsonar.sources=. -Dsonar.tests=tests -Dsonar.exclusions=tests/**"
+    secrets: { SONAR_TOKEN: '${{ secrets.SONAR_TOKEN }}' }
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+
+  # pubrel's release workflow: on a pull request, a code change records
+  # what it changes and a release is the bump its changes require; on
+  # main, a published version is tagged and released.
+  release:
+    needs: ci
+    if: ${{ !cancelled() && needs.ci.result == 'success' }}
+    uses: Sustenaut/pubrel/.github/workflows/release.yml@34153ad1eed951e1e1786dcbc27619959fa73433 # v0.9.1
+    with: {"pubrel-version": "v0.9.1"}
+    secrets: { RELEASE_APP_CLIENT_ID: '${{ secrets.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_CLIENT_ID }}', RELEASE_APP_KEY: '${{ secrets.RELEASE_APP_KEY }}' }
+    permissions:
+      contents: write

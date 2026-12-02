@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "uses": [
     {
       "plugin": "anthropic.api",
@@ -24,8 +25,7 @@
     {
       "plugin": "github.app-token",
       "paths": [
-        ".github/workflows/main.yml",
-        ".github/workflows/pr.yml"
+        ".github/workflows/ci.yml"
       ],
       "mode": "required"
     },
@@ -55,8 +55,7 @@
     {
       "plugin": "sonarcloud.scan",
       "paths": [
-        ".github/workflows/main.yml",
-        ".github/workflows/pr.yml"
+        ".github/workflows/ci.yml"
       ],
       "mode": "required"
     }
@@ -72,6 +71,14 @@
     {
       "path": "corpus/**",
       "reason": "Release records, not code"
+    }
+  ],
+  "outside_caller": [
+    {
+      "path": "review_tooling/sources/__init__.py",
+      "program": "gh",
+      "until": "2026-12-31",
+      "reason": "Not moved onto Caller.run yet, when the nightly moved the integrations scan"
     }
   ]
 }
