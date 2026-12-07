@@ -237,6 +237,67 @@ def fetch_names_itself_because_cloudflare_refuses_pythons_default(tmp_path, monk
     assert asked[0].get_header("Authorization") == "Bearer a-token"
 
 
+# --- a person's own token, from integrations storage-token ---------------------
+
+@pytest.fixture
+def person(tmp_path, monkeypatch):
+    """No token set and no job: a stand-in `integrations` on PATH that logs each run."""
+    monkeypatch.delenv("SOURCES_TOKEN", raising=False)
+    monkeypatch.delenv("ACTIONS_ID_TOKEN_REQUEST_URL", raising=False)
+    monkeypatch.setattr(sources, "_held", None)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    log = tmp_path / "runs"
+
+    def program(script: str) -> None:
+        path = bin_dir / "integrations"
+        path.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n{script}\n")
+        path.chmod(0o755)
+
+    monkeypatch.setenv("PATH", str(bin_dir))
+    return program, log
+
+
+@then("without a token set a persons own comes from integrations storage-token")
+def without_a_token_set_a_persons_own_comes_from_integrations_storage_token(person):
+    program, log = person
+    program("echo a-person-token")
+    assert sources.token() == "a-person-token"
+    assert sources.token() == "a-person-token"
+    assert log.read_text() == "storage-token\n", "a fresh token is not fetched again"
+
+
+@then("a persons token is fetched again once it is four minutes old")
+def a_persons_token_is_fetched_again_once_it_is_four_minutes_old(person, monkeypatch):
+    import time
+
+    program, log = person
+    program("echo a-person-token")
+    now = [1000.0]
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    sources.token()
+    now[0] += sources.FRESH - 1
+    sources.token()
+    assert log.read_text().count("storage-token") == 1
+    now[0] += 2
+    sources.token()
+    assert log.read_text().count("storage-token") == 2
+
+
+@then("without integrations installed the token says how to install it")
+def without_integrations_installed_the_token_says_how_to_install_it(person):
+    with pytest.raises(SystemExit, match="uv tool install pubint"):
+        sources.token()
+
+
+@then("a failed sign-in is no token")
+def a_failed_sign_in_is_no_token(person):
+    program, _ = person
+    program("echo 'not signed in' >&2; exit 2")
+    with pytest.raises(SystemExit, match=r"integrations storage-token. failed \(exit 2\)"):
+        sources.token()
+
+
 # --- the check page: only this page may use it --------------------------------
 
 @pytest.fixture

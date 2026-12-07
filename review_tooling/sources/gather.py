@@ -252,7 +252,6 @@ def use_keys(ws: Workspace, gathered: dict, created: str) -> dict[str, str]:
 def fetch(gathered: dict, into: Path) -> None:
     """Every recorded object not in the cache, from storage, whose `sources` tenant is private."""
     into.mkdir(parents=True, exist_ok=True)
-    auth = None
     missing = [n for n in gathered["objects"] if not (into / n).exists()]
     steps = progress.Steps("fetching objects from storage", len(missing))
     for name, url in gathered["objects"].items():
@@ -261,9 +260,8 @@ def fetch(gathered: dict, into: Path) -> None:
             if not url:
                 raise GatherError(f"{name} is neither in {into} nor uploaded")
             # Named, as upload.py does: Cloudflare refuses Python's default User-Agent (error 1010).
-            auth = auth or sources.token()
             request = urllib.request.Request(url, headers={"User-Agent": "sustenaut-sources",
-                                                           "Authorization": f"Bearer {auth}"})
+                                                           "Authorization": f"Bearer {sources.token()}"})
             with urllib.request.urlopen(request) as r:  # noqa: S310 (our own storage)
                 target.write_bytes(r.read())
             steps.tick()

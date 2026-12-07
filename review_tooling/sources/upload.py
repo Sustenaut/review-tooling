@@ -7,7 +7,7 @@ corpus/sources/gathered.json not uploaded yet, the PDF of every gathered
 source record whose licence allows it (from ~/papers/<sha256>.pdf), and an
 index.json naming each item's object and address. Storage keeps every
 file of this tenant and names it by the SHA-256 of its bytes, so an
-upload repeated is the same file. The token is sources.token().
+upload repeated is the same file. The token is sources.token(), asked for each file, as a person's lasts five minutes.
 """
 
 from __future__ import annotations
@@ -46,17 +46,16 @@ def upload(papers: Path | None = None) -> dict:
     papers = sources.papers_dir() if papers is None else papers
     reg = sources.registry()
     gathered = gather.load_gathered()
-    auth = sources.token()
     for name, url in sorted(gathered["objects"].items()):
         if not url:
-            answer = post(name, (gather.OBJECTS / name).read_bytes(), "publet object", auth)
+            answer = post(name, (gather.OBJECTS / name).read_bytes(), "publet object", sources.token())
             gathered["objects"][name] = HOST + answer["url"]
             gather.write(gathered)
     for s in reg["sources"]:
         if s["id"] in gathered["items"] and sources.is_open(s) and not gathered["files"].get(s["id"]):
             if not SHA256.fullmatch(s["file_sha256"]):
                 raise SystemExit(f"{s['id']}: file_sha256 is not 64 hex characters")
-            answer = post(s["file_name"], (papers / f"{s['file_sha256']}.pdf").read_bytes(), s["short"], auth)
+            answer = post(s["file_name"], (papers / f"{s['file_sha256']}.pdf").read_bytes(), s["short"], sources.token())
             if answer["id"] != s["file_sha256"]:
                 raise SystemExit(f"{s['id']}: storage named the PDF {answer['id']}, not {s['file_sha256']}")
             gathered["files"][s["id"]] = HOST + answer["url"]
@@ -64,7 +63,7 @@ def upload(papers: Path | None = None) -> dict:
     index = {"items": {k: {"cid": v["cid"], "url": gathered["objects"].get(gather.filename(v["cid"]))}
                        for k, v in gathered["items"].items() if not v.get("retracted")},
              "keys": gathered["keys"], "files": gathered["files"]}
-    answer = post("index.json", json.dumps(index, indent=1, sort_keys=True).encode(), "sources index", auth)
+    answer = post("index.json", json.dumps(index, indent=1, sort_keys=True).encode(), "sources index", sources.token())
     gathered["index"] = HOST + answer["url"]
     gather.write(gathered)
     print(f"uploaded; index at {gathered['index']}")
