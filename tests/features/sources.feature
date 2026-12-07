@@ -59,6 +59,18 @@ Feature: Paper extracts: the registry's shape, what is gathered, and the check p
   Scenario: Fetch names itself because cloudflare refuses pythons default
     Then fetch names itself because cloudflare refuses pythons default
 
+  Scenario: Without a token set a person's own comes from integrations storage-token
+    Then without a token set a persons own comes from integrations storage-token
+
+  Scenario: A person's token is fetched again once it is four minutes old
+    Then a persons token is fetched again once it is four minutes old
+
+  Scenario: Without integrations installed the token says how to install it
+    Then without integrations installed the token says how to install it
+
+  Scenario: A failed sign-in is no token
+    Then a failed sign-in is no token
+
   Scenario: The page records a finding from itself
     Then the page records a finding from itself
 

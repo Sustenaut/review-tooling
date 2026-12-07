@@ -27,6 +27,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import unicodedata
 import urllib.request
 from dataclasses import dataclass
@@ -50,19 +51,42 @@ OPEN_LICENCES = ("CC BY", "CC BY 4.0", "CC BY 3.0", "CC BY-SA 4.0", "CC0 1.0")
 STORAGE = "https://storage.sustenaut.eu/sources"
 
 
+# A token this process fetched, and when: `integrations storage-token`'s lasts five
+# minutes, so one older than four is fetched again, and a long upload never sends a
+# token that has run out.
+FRESH = 240.0
+_held: tuple[float, str] | None = None
+
+
 def token() -> str:
-    """What the private `sources` tenant takes: $SOURCES_TOKEN; in GitHub Actions, the
-    job's OpenID Connect token (permissions: id-token: write); else `gh auth token`,
-    which storage accepts if it can push to Sustenaut/business-plan."""
+    """What the private tenants take: $SOURCES_TOKEN; in GitHub Actions, the job's
+    OpenID Connect token (permissions: id-token: write); else the person's own, from
+    `integrations storage-token` (pubint), which opens the team sign-in in a browser
+    the first time and once a day after, and only refreshes in between. Storage lets
+    them in by the role a controller gave them on auth.sustenaut.eu's team realm."""
+    global _held
     if os.environ.get("SOURCES_TOKEN"):
         return os.environ["SOURCES_TOKEN"]
+    if _held and time.monotonic() - _held[0] < FRESH:
+        return _held[1]
     if os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"):
         request = urllib.request.Request(
             os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=storage.sustenaut.eu",
             headers={"Authorization": f"bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"})
         with urllib.request.urlopen(request, timeout=30) as r:  # noqa: S310 (GitHub's own address)
-            return json.load(r)["value"]
-    return subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+            found = json.load(r)["value"]
+    else:
+        program = shutil.which("integrations")
+        if not program:
+            raise SystemExit("no token for storage: set $SOURCES_TOKEN, or install pubint "
+                             "(`uv tool install pubint`) for `integrations storage-token`")
+        # Its sign-in prompts go to the terminal; only the token comes back.
+        done = subprocess.run([program, "storage-token"], stdout=subprocess.PIPE, text=True, check=False)
+        found = done.stdout.strip()
+        if done.returncode or not found:
+            raise SystemExit(f"no token for storage: `integrations storage-token` failed (exit {done.returncode})")
+    _held = (time.monotonic(), found)
+    return found
 
 
 def papers_dir() -> Path:

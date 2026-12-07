@@ -32,8 +32,7 @@
     {
       "plugin": "github.repo-ops",
       "paths": [
-        ".github/workflows/wheel.yml",
-        "review_tooling/sources/__init__.py"
+        ".github/workflows/wheel.yml"
       ],
       "mode": "required"
     },
@@ -71,14 +70,6 @@
     {
       "path": "corpus/**",
       "reason": "Release records, not code"
-    }
-  ],
-  "outside_caller": [
-    {
-      "path": "review_tooling/sources/__init__.py",
-      "program": "gh",
-      "until": "2026-12-31",
-      "reason": "Not moved onto Caller.run yet, when the nightly moved the integrations scan"
     }
   ]
 }

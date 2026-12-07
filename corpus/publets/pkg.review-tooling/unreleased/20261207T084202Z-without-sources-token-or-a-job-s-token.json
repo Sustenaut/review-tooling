@@ -1,0 +1,4 @@
+{
+  "category": "changed",
+  "change": "Without $SOURCES_TOKEN or a job's token, the private tenants' token is the person's own from `integrations storage-token` (pubint), not `gh auth token`; it is fetched again once four minutes old, as it lasts five"
+}

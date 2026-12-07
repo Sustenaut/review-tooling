@@ -172,7 +172,6 @@ def fetch(gathered: dict, into: Path | None = None) -> None:
 
     into = OBJECTS if into is None else into
     into.mkdir(parents=True, exist_ok=True)
-    auth = None
     missing = [n for n in gathered["objects"] if not (into / n).exists()]
     steps = progress.Steps("fetching objects from storage", len(missing))
     for name in gathered["objects"]:
@@ -180,9 +179,8 @@ def fetch(gathered: dict, into: Path | None = None) -> None:
         target = into / f"{OBJECT_PREFIX}{base64.b32encode(bytes.fromhex(sha256)).decode().lower().rstrip('=')}.cbor"
         if target.exists():
             continue
-        auth = auth or sources.token()
         request = urllib.request.Request(f"{STORAGE}/f/{sha256}/{target.name}", headers={
-            "User-Agent": "sustenaut-sources", "Authorization": f"Bearer {auth}"})
+            "User-Agent": "sustenaut-sources", "Authorization": f"Bearer {sources.token()}"})
         with urllib.request.urlopen(request) as r:  # noqa: S310 (our own storage)
             data = r.read()
         if filename(cid_of(data)) != name:
@@ -199,11 +197,10 @@ def upload(gathered: dict | None = None, objects: Path | None = None) -> int:
 
     gathered = load_gathered() if gathered is None else gathered
     objects = OBJECTS if objects is None else objects
-    auth = sources.token()
     steps = progress.Steps("uploading objects to storage", len(gathered["objects"]))
     for name in gathered["objects"]:
         sha256 = storage_id(name)
-        answer = post(name, (objects / name).read_bytes(), "publet object", auth, f"{STORAGE}/files")
+        answer = post(name, (objects / name).read_bytes(), "publet object", sources.token(), f"{STORAGE}/files")
         if answer["id"] != sha256:
             raise GatherError(f"{name}: storage named it {answer['id']}, not {sha256}")
         steps.tick()
