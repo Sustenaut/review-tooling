@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "review-tooling 0.1.4 is released as v0.1.4 from commit 6d00ebbec0f7b339df8d023ae36f2a6f4cf8c678.",
+      "content": "review-tooling 0.2.0 is released as v0.2.0 from commit 956e98061557012bc704c02660dce36789176499.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "review-tooling",
-            "0.1.4",
+            "0.2.0",
             "",
             "",
-            "v0.1.4",
-            "6d00ebbec0f7b339df8d023ae36f2a6f4cf8c678"
+            "v0.2.0",
+            "956e98061557012bc704c02660dce36789176499"
           ]
         ]
       },
-      "scope": "the published release v0.1.4 of review-tooling",
+      "scope": "the published release v0.2.0 of review-tooling",
       "sources": [
         {
           "ref": "review-tooling",
-          "revision": "6d00ebbec0f7b339df8d023ae36f2a6f4cf8c678"
+          "revision": "956e98061557012bc704c02660dce36789176499"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "review-tooling 0.1.4 was released on 2026-11-05 from commit 6d00ebbec0f7b339df8d023ae36f2a6f4cf8c678 with these changes.",
+      "content": "review-tooling 0.2.0 was released on 2026-12-09 from commit 956e98061557012bc704c02660dce36789176499 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,24 +57,40 @@
         ],
         "rows": [
           [
-            "added",
-            "REVIEW_LOGIN=team and team+wallet: the service behind oauth2-proxy and the team realm, asking the access check (review/access_check.py, a copy of Sustenaut/auth's) on each request for the role review; the account is still the email, so reviewers keep their keys"
+            "internal",
+            "SonarCloud no longer counts the review check page's own http://127.0.0.1 address as a vulnerability: it is served locally over plain HTTP on purpose"
+          ],
+          [
+            "internal",
+            "pyproject.toml's [tool.coverage.run] combines the coverage of pytest-xdist's workers and of subprocesses, as pubkit 0.37.0's managed pubkit-python.mk asks; nothing the package ships changes"
+          ],
+          [
+            "internal",
+            "Ten scenarios move here from business-plan, on the made-up registry: gather's plan and check against a record that agrees with the registry, and gathering with a real pub (skipped without one). The fixture registry gains an open note and the boundaries and depends pub requires, and its sources kinds use UCUM's g."
+          ],
+          [
+            "internal",
+            "pubkit is now pubrules: the repository runs on pubrules 0.43.0 (pubrules.json, ./pubrules, the managed workflows and test pins)"
+          ],
+          [
+            "changed",
+            "Without $SOURCES_TOKEN or a job's token, the private tenants' token is the person's own from `integrations storage-token` (pubint), not `gh auth token`; it is fetched again once four minutes old, as it lasts five"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.1.4 of review-tooling",
+      "scope": "the published release v0.2.0 of review-tooling",
       "sources": [
         {
           "ref": "review-tooling",
-          "revision": "6d00ebbec0f7b339df8d023ae36f2a6f4cf8c678"
+          "revision": "956e98061557012bc704c02660dce36789176499"
         }
       ]
     }
   },
-  "created": "2026-11-05T00:00:00Z",
+  "created": "2026-12-09T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
