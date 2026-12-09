@@ -3,8 +3,8 @@
   "corpus": {
     "domain": "pub:sha2-256:ydqccitkif4augtn6mrxkbustrmxikt46ars52jkhymwp4pauasa",
     "generation": {
-      "cid": "pub:sha2-256:yah332rcvzgrz7hn3h63mj6ic3p7bwstfxthozg6seyf3ptxzqea",
-      "index": 4
+      "cid": "pub:sha2-256:k4jlfeest2rwptox5bn2rrw4tlb4rbjpk4sqmwdes7fgrquxn2xa",
+      "index": 5
     },
     "imports": {},
     "key": "pub:sha2-256:hntkz24dullaqoh73ljirsk4iuhbrsqhplpaqvi2qkftylney5va",
@@ -18,8 +18,8 @@
     ]
   },
   "publets": [
-    {"slug": "pkg.review-tooling", "kind": "doc", "tag": "PKG-REVTOO-10-2026", "source": "publets/pkg.review-tooling", "cid": "pub:sha2-256:pu4r76kaphrbruucmhxrnp7dk7psl3xwkpny4xaiogshdxloacma", "genesis": "pub:sha2-256:uoeo7iw27q4msufjlyhcybbdpciuxxtiunniw3b2urlwqmtplrpa", "deps": ["pkg.review-tooling#identity", "pkg.review-tooling#release"]},
-    {"slug": "pkg.review-tooling#identity", "kind": "claim", "source": "publets/pkg.review-tooling", "cid": "pub:sha2-256:q4i6gmcnjmtsqgj4grfhybczi5j6y5zt52uky6tzerqzq7tsjb7a", "genesis": "pub:sha2-256:vnu3yadyxslw63yuamw6keyp6isqk6wd5ghuwjtai7rjmqgvqmzq", "deps": []},
-    {"slug": "pkg.review-tooling#release", "kind": "claim", "source": "publets/pkg.review-tooling", "cid": "pub:sha2-256:y5v2oahwzq3izjoeeb2yk6zuhxubmm7oiockcmpuohozrmzpa3qa", "genesis": "pub:sha2-256:75up4ebld5wpm42vhxwdm4owbkg6pft77tv3bdo3oc7fpmjdbnpq", "deps": ["pkg.review-tooling#identity"]}
+    {"slug": "pkg.review-tooling", "kind": "doc", "tag": "PKG-REVTOO-10-2026", "source": "publets/pkg.review-tooling", "cid": "pub:sha2-256:hpdoid6lrhqch324stqma34rxiocycaxyznztf7ivzf5o7ljziqa", "genesis": "pub:sha2-256:uoeo7iw27q4msufjlyhcybbdpciuxxtiunniw3b2urlwqmtplrpa", "deps": ["pkg.review-tooling#identity", "pkg.review-tooling#release"]},
+    {"slug": "pkg.review-tooling#identity", "kind": "claim", "source": "publets/pkg.review-tooling", "cid": "pub:sha2-256:6oza627azc2sjjmapu2lbnwfolbscflmexxoxcs5x4hsyyenzo5a", "genesis": "pub:sha2-256:vnu3yadyxslw63yuamw6keyp6isqk6wd5ghuwjtai7rjmqgvqmzq", "deps": []},
+    {"slug": "pkg.review-tooling#release", "kind": "claim", "source": "publets/pkg.review-tooling", "cid": "pub:sha2-256:sw7omcr36hx4iuzeuxsbmmdiiqema2c67lzmu56iyb727adun3oa", "genesis": "pub:sha2-256:75up4ebld5wpm42vhxwdm4owbkg6pft77tv3bdo3oc7fpmjdbnpq", "deps": ["pkg.review-tooling#identity"]}
   ]
 }
