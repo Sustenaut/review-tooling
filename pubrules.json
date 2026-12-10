@@ -16,7 +16,8 @@
       "ci / passed",
       "integrations / scan"
     ],
-    "tags": false
+    "tags": true,
+    "release_app": 5529889
   },
   "signing_keys": [
     {
