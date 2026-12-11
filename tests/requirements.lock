@@ -256,10 +256,10 @@ parse_type==0.6.6 \
 pluggy==1.7.0 \
     --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec \
     --hash=sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8
-pubint==0.20.0 \
-    --hash=sha256:1a637bd57bcfc54c01b974d45eb78939112b709b725cb93e83b985e7e9f67d07
-pubrules==0.54.1 \
-    --hash=sha256:26b153fd8a891422786f3e2919387eb56717ec40d73081ceca9ccc313942c140
+pubint==0.27.1 \
+    --hash=sha256:431ca321d9a0617b1c18bcf0e70ae54d84936ee918b724fff237afb1af1ddb6d
+pubrules==0.58.1 \
+    --hash=sha256:f3fed4ff75fc9e040d144d25fd6f0f0ba8f02ba8a167de29cc44854e94ba2f03
 pubtestrules==0.4.0 \
     --hash=sha256:1f08bd47ffd00780af0aadd21b588608e357d335c931e00f5f184dfbbd2c9143
 Pygments==2.21.0 \
