@@ -9,6 +9,13 @@
       "mode": "required"
     },
     {
+      "plugin": "bitwarden.secrets",
+      "paths": [
+        "pubrules.json"
+      ],
+      "mode": "required"
+    },
+    {
       "plugin": "crossref.lookup",
       "paths": [
         "review_tooling/sources/add.py"

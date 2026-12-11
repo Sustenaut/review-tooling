@@ -1,42 +1,78 @@
-# Attaches the wheel to the release pubrel just made, once, from the release's tag.
-# On main's workflow finishing, because a release made with GITHUB_TOKEN starts
-# no workflow of its own. The wheel holds no data, as this repository holds none.
+# Written by `pubrules sync` from the wheel block of pubrules.json. Do not edit:
+# change pubrules.json and run `pubrules sync`.
+#
+# Builds the wheel of each release from the release's tag and attaches it to the
+# release as NAME-X.Y.Z-py3-none-any.whl, the name consumers pin by URL and hash.
+# It starts when a release is published (pubrel's release workflow makes it as the
+# release app; a release the workflow's own token makes starts nothing), or by hand
+# for a version released already, to build a wheel the release lacks.
+# Nothing a pull request does, a fork's included, reaches the job that can write.
 name: wheel
 
 on:
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
-    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version: { description: "The version released already, X.Y.Z", required: true, type: string }
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   wheel:
-    # Only a passing run of a push: a run on a pull request, even one from a fork's
-    # branch named main, never reaches a job that can write.
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      upload: ${{ steps.attach.outputs.upload }}
+      version: ${{ steps.attach.outputs.version }}
+      wheel: ${{ steps.attach.outputs.wheel }}
     steps:
-      - uses: actions/checkout@v7
-        # main as it is now, never the triggering run's commit: the version it holds
-        # names the tag the wheel is built from.
-        with:
-          ref: main
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - name: Build and attach it
+      - name: The release's tag
+        id: tag
+        env:
+          TAG: ${{ github.event.release.tag_name || format('v{0}', inputs.version) }}
+        shell: bash
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$TAG is no release's tag, vX.Y.Z"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      # Only what was merged is built: the tag's commit is on the default branch.
+      - name: The tag's commit is on the default branch
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
-          wheel="review_tooling-$version-py3-none-any.whl"
-          gh release view "v$version" >/dev/null 2>&1 || { echo "v$version is not released"; exit 0; }
-          gh release view "v$version" --json assets --jq '.assets[].name' | grep -qx "$wheel" && { echo "$wheel is already attached"; exit 0; }
-          git checkout -q --detach "v$version"
-          python -m pip wheel --no-deps . -w dist
-          gh release upload "v$version" "dist/$wheel"
+          branch=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$branch...$TAG" --jq .status)
+          case "$status" in
+            identical|behind) ;;
+            *) echo "$TAG's commit is not on $branch (it is $status of it): no wheel is built from it"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.14' }
+      - name: Attach the wheel to the release, if it has none
+        id: attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          held=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          [ "$held" = "$version" ] || { echo "$TAG's pyproject.toml holds $held"; exit 1; }
+          # Named by the distribution the tag's pyproject.toml names.
+          wheel="$(python -c 'import re, tomllib
+          print(re.sub(r"[-_.]+", "_", tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]).lower())')-$version-py3-none-any.whl"
+          { echo "version=$version"; echo "wheel=$wheel"; } >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "$wheel"; then
+            echo "$wheel already attached"
+            exit 0
+          fi
+          python -m pip wheel --quiet --no-deps . -w dist
+          gh release upload "$TAG" "dist/$wheel"
+          echo "upload=true" >> "$GITHUB_OUTPUT"
