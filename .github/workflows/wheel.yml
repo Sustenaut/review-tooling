@@ -69,7 +69,7 @@ jobs:
           wheel="$(python -c 'import re, tomllib
           print(re.sub(r"[-_.]+", "_", tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]).lower())')-$version-py3-none-any.whl"
           { echo "version=$version"; echo "wheel=$wheel"; } >> "$GITHUB_OUTPUT"
-          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "$wheel"; then
+          if grep -qxF "$wheel" <<<"$(gh release view "$TAG" --json assets --jq '.assets[].name')"; then
             echo "$wheel already attached"
             exit 0
           fi
