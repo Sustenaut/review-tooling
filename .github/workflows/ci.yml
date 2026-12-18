@@ -21,17 +21,18 @@ jobs:
   # each event, each pubrules' own reusable workflow at the same commit,
   # and `passed` (ci / passed), the check a ruleset requires.
   ci:
-    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@dc1fa3fb1486e81d28015ec7c9df767867c45b66 # v0.61.1
+    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@439a40d45591e0bd0c599b2d6efcdb6cb2537636 # v0.64.1
     with:
       plan: |
         {
           "on": {
             "pull_request": {
-              "functional": "run",
-              "audit": "run",
-              "osv": "run",
-              "review": "run",
-              "sonar": "run"
+              "tested": "run",
+              "functional": "untested",
+              "audit": "untested",
+              "osv": "untested",
+              "review": "untested",
+              "sonar": "scan"
             },
             "merge_group": {
               "tested": "run",
@@ -47,7 +48,13 @@ jobs:
               "osv": "untested",
               "sonar": "scan"
             }
-          }
+          },
+          "nocode": [
+            "audit/**",
+            "docs/**",
+            "CHANGELOG.md",
+            "corpus/publets/*/unreleased/*.json"
+          ]
         }
       setup: "python -m venv .venv && .venv/bin/pip install --quiet --require-hashes -r tests/requirements.lock && .venv/bin/pip install --quiet -r requirements.lock"
       test: ".venv/bin/python -m pytest -q tests"
@@ -65,8 +72,8 @@ jobs:
   release:
     needs: ci
     if: ${{ !cancelled() && needs.ci.result == 'success' }}
-    uses: Sustenaut/pubrel/.github/workflows/release.yml@51e1a3dd5c15a30386c9c23577fe875a1b521547 # v0.9.2
-    with: {"pubrel-version": "v0.9.2"}
+    uses: Sustenaut/pubrel/.github/workflows/release.yml@24f0aee0562f74f7fb65e464d2c3f96600d5127c # v0.9.5
+    with: {"pubrel-version": "v0.9.5"}
     secrets: { RELEASE_APP_CLIENT_ID: '${{ secrets.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_CLIENT_ID }}', RELEASE_APP_KEY: '${{ secrets.RELEASE_APP_KEY }}' }
     permissions:
       contents: write
