@@ -258,10 +258,10 @@ pluggy==1.7.0 \
     --hash=sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8
 pubbase==0.1.1 \
     --hash=sha256:5f987832796b05bce5e9de3ec2b09c5e5cf39f4230e9d9a03bd7b62b2c3f3bb2
-pubint==0.27.7 \
-    --hash=sha256:2ec5cfa54e4b387710f3ff0dc7041f5fad7f90ea6a8ac17bc48480108229f0d8
-pubrules==0.64.1 \
-    --hash=sha256:6b4f16ee19e1a41b2b7a0953b2370755bb80961deb22f1cbbad65548433fcfb3
+pubint==0.27.8 \
+    --hash=sha256:e017a0c3d358e9dc702fd3d392be74dbe0bd1068f54ebc1bdb4490f7d06e6f1d
+pubrules==0.65.0 \
+    --hash=sha256:2b80c6dd74f7c3596a99204cc35b817f53cdb53fd8b084f5f52017e00e5d65ab
 pubtestrules==0.4.0 \
     --hash=sha256:1f08bd47ffd00780af0aadd21b588608e357d335c931e00f5f184dfbbd2c9143
 Pygments==2.21.0 \
