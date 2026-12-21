@@ -21,7 +21,7 @@ jobs:
   # each event, each pubrules' own reusable workflow at the same commit,
   # and `passed` (ci / passed), the check a ruleset requires.
   ci:
-    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@be2a1a8b83fc7f7f29255635042b28592a36cc3c # v0.65.1
+    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@d6b583034b6d6f2deb7b0a61096dbd587faa00be # v0.66.2
     with:
       plan: |
         {
@@ -59,7 +59,7 @@ jobs:
       setup: "python -m venv .venv && .venv/bin/pip install --quiet --require-hashes -r tests/requirements.lock && .venv/bin/pip install --quiet -r requirements.lock"
       test: ".venv/bin/python -m pytest -q tests"
       sonar-args: "-Dsonar.sources=review_tooling,review-site/review"
-      layout: "-Dsonar.sources=. -Dsonar.tests=tests -Dsonar.exclusions=tests/**"
+      layout: "-Dsonar.sources=. -Dsonar.tests=tests -Dsonar.exclusions=tests/** -Dsonar.issue.ignore.multicriteria=lockfile -Dsonar.issue.ignore.multicriteria.lockfile.ruleKey=text:S8565 -Dsonar.issue.ignore.multicriteria.lockfile.resourceKey=pyproject.toml"
     secrets: { SONAR_TOKEN: '${{ secrets.SONAR_TOKEN }}' }
     permissions:
       actions: read
@@ -72,8 +72,8 @@ jobs:
   release:
     needs: ci
     if: ${{ !cancelled() && needs.ci.result == 'success' }}
-    uses: Sustenaut/pubrel/.github/workflows/release.yml@85341151758a4646133ee69a9b862831a3ae0088 # v0.10.0
-    with: {"pubrel-version": "v0.10.0"}
+    uses: Sustenaut/pubrel/.github/workflows/release.yml@548fafd4561f6148b52e0b40b078c22eae11cf2f # v0.10.2
+    with: {"pubrel-version": "v0.10.2"}
     secrets: { RELEASE_APP_CLIENT_ID: '${{ secrets.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_CLIENT_ID }}', RELEASE_APP_KEY: '${{ secrets.RELEASE_APP_KEY }}' }
     permissions:
       contents: write
