@@ -1,4 +1,4 @@
-# Managed by pubrules 0.66.2: `pubrules sync` rewrites this file, and
+# Managed by pubrules 0.67.0: `pubrules sync` rewrites this file, and
 # `pubrules sync --check` fails when it differs. Include it from the Makefile,
 # and set the variables below there, before the include; targets of your own
 # go there too. It is the same in every Python package, so a rule set here
@@ -17,7 +17,7 @@ FUNCTIONAL_ENV ?=
 # What venv installs editable, with no dependencies: the checkout, or nothing.
 EDITABLE ?= .
 
-.PHONY: help venv functional lint fmt lock sync-check wheel clean
+.PHONY: help venv functional lint fmt lock items sync-check wheel clean
 
 help: ## Available targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -46,6 +46,12 @@ fmt: ## Format the code, and apply Ruff's safe fixes
 
 lock: ## Pin tests/requirements.txt, with hashes, in tests/requirements.lock
 	./pubrules lock
+
+# Where pyproject.toml has a [tool.pubdep] table: the items record, which the
+# functional job checks with `pubdep items --check`. `pubrules lock` writes it
+# again too, since an item's id hashes the versions of what it imports.
+items: ## Write the items record again (pubdep), after a code change
+	.venv/bin/pubdep items --write
 
 sync-check: ## Fail if pubrules' managed files differ from the pinned version's
 	./pubrules sync --check
