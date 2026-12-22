@@ -66,8 +66,13 @@ class GatherError(RuntimeError):
     pass
 
 
-OBJECT_PREFIX = "pub_sha2-256_"
-OBJECT_NAME = re.compile(rf"{OBJECT_PREFIX}([a-z2-7]{{52}})\.cbor")
+# An object's file is its identifier with `_` for `:`. The digest's algorithm is in the
+# name: sha2-256 (52 base32 characters) for most objects, sha2-384 (77) for those
+# publet-cli v0.6.0 and later make, such as attestations and ML-DSA-87 keys.
+OBJECT_NAME = re.compile(r"pub_sha2-(256|384)_([a-z2-7]+)\.cbor")
+HASHES = {"256": hashlib.sha256, "384": hashlib.sha384}
+DIGEST_LENGTH = {"256": 52, "384": 77}
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 # --- inputs and digests: pure, and the same in `check` -----------------------
@@ -146,23 +151,56 @@ def items(reg: dict) -> list[Item]:
     return out
 
 
-def cid_of(data: bytes) -> str:
-    digest = base64.b32encode(hashlib.sha256(data).digest()).decode().lower().rstrip("=")
-    return f"pub:sha2-256:{digest}"
+def cid_of(data: bytes, bits: str = "256") -> str:
+    """The identifier of `data` by sha2-`bits` (256, the default, or 384)."""
+    digest = base64.b32encode(HASHES[bits](data).digest()).decode().lower().rstrip("=")
+    return f"pub:sha2-{bits}:{digest}"
+
+
+def algorithm(name: str) -> str:
+    """The sha2 width an object's file name gives (256 or 384). Anything but an
+    object's name is refused, so a record can't reach another address or file."""
+    found = OBJECT_NAME.fullmatch(name)
+    if not found or len(found[2]) != DIGEST_LENGTH[found[1]]:
+        raise GatherError(f"{name!r} is not an object's name")
+    return found[1]
+
+
+def matches(name: str, data: bytes) -> bool:
+    """Whether `data` hashes to `name` by the algorithm the name gives."""
+    return filename(cid_of(data, algorithm(name))) == name
+
+
+def storage_sha256(data: bytes) -> str:
+    """The address storage gives a file: the SHA-256 of its bytes, whatever names it."""
+    return hashlib.sha256(data).hexdigest()
 
 
 def filename(cid: str) -> str:
     return cid.replace(":", "_") + ".cbor"
 
 
-def storage_id(name: str) -> str:
-    """The SHA-256 storage names an object's file by, which its identifier holds in base32.
-    Anything but an object's name is refused, so a record can't reach another address or file."""
-    found = OBJECT_NAME.fullmatch(name)
-    if not found:
-        raise GatherError(f"{name!r} is not an object's name")
-    digest = found[1].upper()
+def storage_id(name: str, gathered: dict | None = None) -> str:
+    """The SHA-256 storage names an object's file by: the one the record keeps for it
+    (gathered["storage"], written by each gather). A record from before that, which
+    lists only sha2-256 objects, has it in the name, as those identifiers are the
+    SHA-256 of the bytes; a sha2-384 name says nothing of it, so one unrecorded is refused."""
+    bits = algorithm(name)
+    recorded = (gathered or {}).get("storage", {}).get(name)
+    if recorded is not None:
+        if not SHA256.fullmatch(recorded):
+            raise GatherError(f"{name}: the recorded storage address {recorded!r} is not a SHA-256")
+        return recorded
+    if bits != "256":
+        raise GatherError(f"{name}: no storage address recorded, and a sha2-{bits} name does not give one")
+    digest = OBJECT_NAME.fullmatch(name)[2].upper()
     return base64.b32decode(digest + "=" * (-len(digest) % 8)).hex()
+
+
+def addresses(names, objects: Path) -> dict[str, str]:
+    """The storage address of each named object held in `objects`, from its bytes."""
+    return {name: storage_sha256((objects / name).read_bytes()) for name in sorted(names)
+            if (objects / name).exists()}
 
 
 def fetch(gathered: dict, into: Path | None = None) -> None:
@@ -175,16 +213,18 @@ def fetch(gathered: dict, into: Path | None = None) -> None:
     missing = [n for n in gathered["objects"] if not (into / n).exists()]
     steps = progress.Steps("fetching objects from storage", len(missing))
     for name in gathered["objects"]:
-        sha256 = storage_id(name)
-        target = into / f"{OBJECT_PREFIX}{base64.b32encode(bytes.fromhex(sha256)).decode().lower().rstrip('=')}.cbor"
+        sha256 = storage_id(name, gathered)
+        target = into / name  # algorithm() above refused anything but an object's name
         if target.exists():
             continue
-        request = urllib.request.Request(f"{STORAGE}/f/{sha256}/{target.name}", headers={
+        request = urllib.request.Request(f"{STORAGE}/f/{sha256}/{name}", headers={
             "User-Agent": "sustenaut-sources", "Authorization": f"Bearer {sources.token()}"})
         with urllib.request.urlopen(request) as r:  # noqa: S310 (our own storage)
             data = r.read()
-        if filename(cid_of(data)) != name:
+        if not matches(name, data):
             raise GatherError(f"{name}: what storage holds does not hash to its name")
+        if storage_sha256(data) != sha256:
+            raise GatherError(f"{name}: what storage holds is not at its address {sha256}")
         target.write_bytes(data)
         steps.tick()
 
@@ -199,8 +239,10 @@ def upload(gathered: dict | None = None, objects: Path | None = None) -> int:
     objects = OBJECTS if objects is None else objects
     steps = progress.Steps("uploading objects to storage", len(gathered["objects"]))
     for name in gathered["objects"]:
-        sha256 = storage_id(name)
-        answer = post(name, (objects / name).read_bytes(), "publet object", sources.token(), f"{STORAGE}/files")
+        algorithm(name)
+        data = (objects / name).read_bytes()
+        sha256 = storage_sha256(data)
+        answer = post(name, data, "publet object", sources.token(), f"{STORAGE}/files")
         if answer["id"] != sha256:
             raise GatherError(f"{name}: storage named it {answer['id']}, not {sha256}")
         steps.tick()
@@ -263,9 +305,17 @@ def check(reg: dict | None = None, gathered: dict | None = None, objects: Path |
     files = {path.name for path in objects.glob("*.cbor")}
     problems += [f"{name}: in corpus/objects but not recorded by any gather" for name in sorted(files - listed)]
     problems += [f"{name}: recorded but missing from corpus/objects" for name in sorted(listed - files)]
+    stored = gathered.get("storage", {})
     for name in sorted(files & listed):
-        if filename(cid_of((objects / name).read_bytes())) != name:
+        data = (objects / name).read_bytes()
+        try:
+            hashed = matches(name, data)
+        except GatherError:
+            hashed = False
+        if not hashed:
             problems.append(f"{name}: its bytes do not hash to its name")
+        elif name in stored and stored[name] != storage_sha256(data):
+            problems.append(f"{name}: its recorded storage address is not the SHA-256 of its bytes")
     return problems
 
 
@@ -391,6 +441,12 @@ class Workspace:
                                  input=path.read_bytes(), capture_output=True)
             if out.returncode != 0:
                 raise GatherError(f"pub-store add {path.name}: {out.stderr.decode().strip()}")
+            held = out.stdout.decode().split()
+            if held and filename(held[0]) != path.name:
+                # pub-store add (through publet-cli v0.8.0) names what it holds by sha2-256, so a
+                # sha2-384 object would be held, and exported again, under another name.
+                raise GatherError(f"pub-store add held {path.name} as {held[0]}: this pub-store cannot "
+                                  f"hold a sha2-{algorithm(path.name)} object under its own name")
             steps.tick()
 
 
@@ -498,6 +554,7 @@ def gather(path: Path = REGISTRY, *, sign: bool = True) -> Plan:
                 if missing:
                     raise GatherError(f"cannot adopt: {len(missing)} item(s) do not match a committed object")
                 gathered["objects"] = sorted(p.name for p in OBJECTS.glob("*.cbor"))
+                gathered["storage"] = addresses(gathered["objects"], OBJECTS)
                 GATHERED.write_text(json.dumps({"comment": COMMENT, "key": key, **gathered}, indent=1) + "\n")
             return p
         steps = progress.Steps("signing objects", len(made))
@@ -507,6 +564,8 @@ def gather(path: Path = REGISTRY, *, sign: bool = True) -> Plan:
         added = export(ws)
         gathered["objects"] = sorted(set(gathered["objects"]) | added
                                      | {p.name for p in OBJECTS.glob("*.cbor")})
+        gathered["storage"] = dict(sorted((gathered.get("storage", {})
+                                           | addresses(gathered["objects"], OBJECTS)).items()))
         GATHERED.write_text(json.dumps({"comment": COMMENT, "key": key, **gathered}, indent=1) + "\n")
         print(f"kept {len(p.keep)}, composed {len(p.compose)}, revised {len(p.revise)}, "
               f"retracted {len(p.retract)}; {len(added)} object(s) added to {OBJECTS} "
@@ -517,7 +576,8 @@ def gather(path: Path = REGISTRY, *, sign: bool = True) -> Plan:
 
 
 COMMENT = ("Written by `make gather`; do not edit. For each registry item, the digest of the input it was "
-           "composed from and the object it became; and every file in corpus/objects/. "
+           "composed from and the object it became; every file in corpus/objects/; and each "
+           "file's storage address, the SHA-256 of its bytes. "
            "`python -m review_tooling.facts check` compares it with the registry and the files.")
 
 

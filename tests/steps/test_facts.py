@@ -6,6 +6,7 @@ also tests its own data.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import json
@@ -177,11 +178,49 @@ def an_objects_address_is_the_sha256_its_name_holds():
     assert gather.storage_id(name) == hashlib.sha256(data).hexdigest()
 
 
+@then("a sha2-384 object is fetched from its recorded address and checked by sha-384")
+def a_sha2_384_object_is_fetched_from_its_recorded_address_and_checked_by_sha_384(tmp_path, monkeypatch):
+    data = b"an attestation index"
+    cid = gather.cid_of(data, "384")
+    name = gather.filename(cid)
+    assert cid == "pub:sha2-384:" + base64.b32encode(hashlib.sha384(data).digest()).decode().lower().rstrip("=")
+    assert len(cid.rsplit(":", 1)[1]) == 77 and gather.matches(name, data)
+    address = hashlib.sha256(data).hexdigest()
+    record = {"objects": [name], "items": {}, "storage": {name: address}}
+    assert gather.storage_id(name, record) == address
+    asked = _storage(monkeypatch, {name: data})
+    objects = tmp_path / "objects"
+    gather.fetch(record, objects)
+    assert (objects / name).read_bytes() == data
+    assert [r.full_url for r in asked] == [f"{facts.STORAGE}/f/{address}/{name}"]
+    assert gather.check({**facts.registry(), "definitions": [], "procedures": [], "singulars": [], "facts": []},
+                        record, objects) == []
+    (objects / name).write_bytes(b"not what was signed")
+    assert gather.check({**facts.registry(), "definitions": [], "procedures": [], "singulars": [], "facts": []},
+                        record, objects) == [f"{name}: its bytes do not hash to its name"]
+    (objects / name).unlink()
+    _storage(monkeypatch, {name: b"not what was signed"})
+    with pytest.raises(gather.GatherError, match="does not hash"):
+        gather.fetch(record, objects)
+    assert not (objects / name).exists()
+
+
+@then("a sha2-384 object with no recorded address is not fetched")
+def a_sha2_384_object_with_no_recorded_address_is_not_fetched(tmp_path, monkeypatch):
+    name = gather.filename(gather.cid_of(b"a key", "384"))
+    asked = _storage(monkeypatch, {})
+    with pytest.raises(gather.GatherError, match="no storage address recorded"):
+        gather.fetch({"objects": [name], "items": {}}, tmp_path)
+    assert asked == []
+
+
 @then("a record that is not an objects name reaches nothing")
 def a_record_that_is_not_an_objects_name_reaches_nothing(tmp_path, monkeypatch):
     """Every case of the parametrized test this was, in turn."""
     for name in ["../../secret.cbor", "pub_sha2-256_short.cbor", "a.pdf",
-                                  "pub_sha2-256_" + "a" * 52 + ".cbor/../x"]:
+                                  "pub_sha2-256_" + "a" * 52 + ".cbor/../x",
+                                  "pub_sha2-384_" + "a" * 52 + ".cbor", "pub_sha2-256_" + "a" * 77 + ".cbor",
+                                  "pub_sha2-512_" + "a" * 103 + ".cbor"]:
         name = name.values[0] if type(name).__name__ == "ParameterSet" else name
         case_dir = tmp_path / f"case-{len(list(tmp_path.iterdir()))}"
         case_dir.mkdir()
