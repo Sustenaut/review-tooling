@@ -47,6 +47,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -197,6 +198,13 @@ def storage_id(name: str, gathered: dict | None = None) -> str:
     return base64.b32decode(digest + "=" * (-len(digest) % 8)).hex()
 
 
+def object_url(sha256: str, name: str) -> str:
+    """Where storage serves an object: its address and its name, each quoted as one
+    path segment. Both are checked before this (storage_id, algorithm), so quoting
+    changes nothing for them; it only makes sure neither can be read as more path."""
+    return f"{STORAGE}/f/{urllib.parse.quote(sha256, safe='')}/{urllib.parse.quote(name, safe='')}"
+
+
 def addresses(names, objects: Path) -> dict[str, str]:
     """The storage address of each named object held in `objects`, from its bytes."""
     return {name: storage_sha256((objects / name).read_bytes()) for name in sorted(names)
@@ -217,7 +225,7 @@ def fetch(gathered: dict, into: Path | None = None) -> None:
         target = into / name  # algorithm() above refused anything but an object's name
         if target.exists():
             continue
-        request = urllib.request.Request(f"{STORAGE}/f/{sha256}/{name}", headers={
+        request = urllib.request.Request(object_url(sha256, name), headers={
             "User-Agent": "sustenaut-sources", "Authorization": f"Bearer {sources.token()}"})
         with urllib.request.urlopen(request) as r:  # noqa: S310 (our own storage)
             data = r.read()

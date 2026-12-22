@@ -51,6 +51,9 @@ Feature: The facts registry: its shape, and that the plan's prose agrees with it
   Scenario: A sha2-384 object with no recorded address is not fetched
     Then a sha2-384 object with no recorded address is not fetched
 
+  Scenario: An object's storage URL is its address and its name, unchanged
+    Then the storage URL of a valid object is its address and its name, unchanged
+
   Scenario: A record that is not an objects name reaches nothing
     Then a record that is not an objects name reaches nothing
 

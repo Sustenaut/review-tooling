@@ -409,3 +409,12 @@ def a_removed_open_note_is_retracted_not_deleted(corpus, monkeypatch):
     # With the note retracted, nothing leaves the fact open: a value stated
     # without a measure reads as an estimate (publet#65, spec 5.9.7).
     assert "status    estimate" in _get(corpus, PATH_HARBOUR_AREA)
+
+
+@then("the storage URL of a valid object is its address and its name, unchanged")
+def the_storage_url_of_a_valid_object_is_its_address_and_its_name_unchanged():
+    for bits in ("256", "384"):
+        data = b"an object"
+        name = gather.filename(gather.cid_of(data, bits))
+        address = hashlib.sha256(data).hexdigest()
+        assert gather.object_url(address, name) == f"{facts.STORAGE}/f/{address}/{name}"
