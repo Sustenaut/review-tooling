@@ -1,0 +1,4 @@
+{
+  "category": "fixed",
+  "change": "facts gather reads sha2-384 objects (pub_sha2-384_ names, as publet-cli v0.6.0 and later make): checked by SHA-384, fetched from the storage address the record keeps, and refused by hold when pub-store cannot hold them under their own name."
+}

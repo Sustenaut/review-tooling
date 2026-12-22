@@ -45,6 +45,12 @@ Feature: The facts registry: its shape, and that the plan's prose agrees with it
   Scenario: An objects address is the sha256 its name holds
     Then an objects address is the sha256 its name holds
 
+  Scenario: A sha2-384 object is fetched from its recorded address and checked by SHA-384
+    Then a sha2-384 object is fetched from its recorded address and checked by sha-384
+
+  Scenario: A sha2-384 object with no recorded address is not fetched
+    Then a sha2-384 object with no recorded address is not fetched
+
   Scenario: A record that is not an objects name reaches nothing
     Then a record that is not an objects name reaches nothing
 
