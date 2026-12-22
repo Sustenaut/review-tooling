@@ -21,7 +21,7 @@ jobs:
   # each event, each pubrules' own reusable workflow at the same commit,
   # and `passed` (ci / passed), the check a ruleset requires.
   ci:
-    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@d6b583034b6d6f2deb7b0a61096dbd587faa00be # v0.66.2
+    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@d68c10dad7c08c5549b117c2a805bea9ccbf4d90 # v0.67.0
     with:
       plan: |
         {
@@ -54,7 +54,20 @@ jobs:
             "docs/**",
             "CHANGELOG.md",
             "corpus/publets/*/unreleased/*.json"
-          ]
+          ],
+          "release": {
+            "records": [
+              "corpus/**"
+            ],
+            "versions": [
+              "pyproject.toml",
+              "Cargo.toml",
+              "**/Cargo.toml",
+              "Cargo.lock",
+              "package.json",
+              "package-lock.json"
+            ]
+          }
         }
       setup: "python -m venv .venv && .venv/bin/pip install --quiet --require-hashes -r tests/requirements.lock && .venv/bin/pip install --quiet -r requirements.lock"
       test: ".venv/bin/python -m pytest -q tests"
