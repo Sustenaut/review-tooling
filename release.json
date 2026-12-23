@@ -13,5 +13,11 @@
   "package": "pkg.review-tooling",
   "tag": "PKG-REVTOO-10-2026",
   "install": "pip install \"review-tooling @ git+https://github.com/Sustenaut/review-tooling@{tag}\"",
-  "key": "pub:sha2-256:hntkz24dullaqoh73ljirsk4iuhbrsqhplpaqvi2qkftylney5va"
+  "key": "pub:sha2-256:hntkz24dullaqoh73ljirsk4iuhbrsqhplpaqvi2qkftylney5va",
+  "keys": {
+    "schryer": [
+      "pub:sha2-256:hntkz24dullaqoh73ljirsk4iuhbrsqhplpaqvi2qkftylney5va",
+      "pub:sha2-384:4qssutusnmylti76pzd7eghmagndo6demzvfziyecbghl2ojgp3lm2mossexslfqly77il6pcaokw"
+    ]
+  }
 }
