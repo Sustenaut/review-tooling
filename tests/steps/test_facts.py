@@ -418,3 +418,53 @@ def the_storage_url_of_a_valid_object_is_its_address_and_its_name_unchanged():
         name = gather.filename(gather.cid_of(data, bits))
         address = hashlib.sha256(data).hexdigest()
         assert gather.object_url(address, name) == f"{facts.STORAGE}/f/{address}/{name}"
+
+
+# --- store_add: --name, and a pub-store from before it (Sustenaut/publet#184) --
+
+# A pub-store as publet-cli v0.8.0 ships it: --name is a usage error (exit 2),
+# and an object added unnamed is named by sha2-256. Every call is logged.
+OLD_STORE = """#!/bin/sh
+echo "$*" >> "$(dirname "$0")/calls"
+for arg in "$@"; do
+  case "$arg" in
+    --name=*) echo "usage: pub-store [--store=FILE] <add|declare|gc|scan|list>" >&2; exit 2 ;;
+  esac
+done
+cat > /dev/null
+echo "pub:sha2-256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+"""
+
+
+def _old_store(tmp_path: Path) -> Path:
+    store = tmp_path / "bin" / "pub-store"
+    store.parent.mkdir()
+    store.write_text(OLD_STORE)
+    store.chmod(0o755)
+    return store
+
+
+def _calls(store: Path) -> list[str]:
+    log = store.parent / "calls"
+    return log.read_text().splitlines() if log.exists() else []
+
+
+@then("a pub-store without a name option is asked again without one")
+def a_pub_store_without_a_name_option_is_asked_again_without_one(tmp_path):
+    store = _old_store(tmp_path)
+    name = "pub:sha2-256:" + "b" * 52
+    held = gather.store_add(str(store), tmp_path, b"object bytes", name)
+    assert held == "pub:sha2-256:" + "a" * 52
+    calls = _calls(store)
+    assert len(calls) == 2, calls
+    assert calls[0].endswith(f"add --name={name}") and calls[1].endswith(" add"), calls
+
+
+@then("a name that is not an object identifier never reaches pub-store")
+def a_name_that_is_not_an_object_identifier_never_reaches_pub_store(tmp_path):
+    store = _old_store(tmp_path)
+    for name in ("--store=/elsewhere.redb", "pub:sha2-256:B" + "b" * 51, "pub:md5:" + "a" * 26):
+        with pytest.raises(gather.GatherError, match="not an object identifier"):
+            gather.store_add(str(store), tmp_path, b"object bytes", name)
+    assert _calls(store) == []
+

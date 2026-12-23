@@ -72,6 +72,12 @@ Feature: The facts registry: its shape, and that the plan's prose agrees with it
   Scenario: Check without a local copy compares only the registry and the record
     Then check without a local copy compares only the registry and the record
 
+  Scenario: A pub-store without a name option is asked again without one
+    Then a pub-store without a name option is asked again without one
+
+  Scenario: A name that is not an object identifier never reaches pub-store
+    Then a name that is not an object identifier never reaches pub-store
+
   Scenario: Gathering an unchanged registry again adds nothing
     Then gathering an unchanged registry again adds nothing
 
