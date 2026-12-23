@@ -74,6 +74,8 @@ OBJECT_NAME = re.compile(r"pub_sha2-(256|384)_([a-z2-7]+)\.cbor")
 HASHES = {"256": hashlib.sha256, "384": hashlib.sha384}
 DIGEST_LENGTH = {"256": 52, "384": 77}
 SHA256 = re.compile(r"[0-9a-f]{64}")
+# An object's identifier, as pub-store takes one with --name.
+OBJECT_ID = re.compile(r"pub:sha2-(?:256|384):[a-z2-7]{52,77}")
 
 
 # --- inputs and digests: pure, and the same in `check` -----------------------
@@ -419,7 +421,9 @@ def store_add(store: str, root: Path, data: bytes, name: str | None = None) -> s
     base = [store, "--store=.publet/objects.redb", "add"]
     out = None
     if name is not None:
-        out = subprocess.run([*base, f"--name={name}"], cwd=root, input=data, capture_output=True)
+        if not OBJECT_ID.fullmatch(name):
+            raise GatherError(f"{name!r} is not an object identifier")
+        out = subprocess.run([*base, "--name=" + name], cwd=root, input=data, capture_output=True)
     if out is None or (out.returncode == 2 and b"usage" in out.stderr):
         out = subprocess.run(base, cwd=root, input=data, capture_output=True)
     if out.returncode != 0:
