@@ -1,4 +1,4 @@
-# Managed by pubrules 0.67.0: `pubrules sync` rewrites this file, and
+# Managed by pubrules 0.69.0: `pubrules sync` rewrites this file, and
 # `pubrules sync --check` fails when it differs. Include it from the Makefile,
 # and set the variables below there, before the include; targets of your own
 # go there too. It is the same in every Python package, so a rule set here
@@ -26,6 +26,8 @@ venv: ## Hash-locked environment, with this checkout installed editable
 	python3 -m venv .venv
 	tests/install-lock .venv/bin/pip
 	$(if $(EDITABLE),.venv/bin/pip install --quiet --no-deps -e $(EDITABLE))
+	@# The files builds make (pubrules.json derived), which an editable install reads here.
+	if .venv/bin/pubrules derived --help >/dev/null 2>&1; then .venv/bin/pubrules derived --write --built; fi
 
 functional: ## The Gherkin suite on every core, with its coverage in coverage/coverage.xml
 	rm -rf coverage && mkdir coverage
