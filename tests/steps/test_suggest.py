@@ -5,6 +5,7 @@ answers. The signing test needs a pub built from publet-cli v0.2.2 or later
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import shutil
@@ -14,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from review_tooling import suggest as sg
+from review_tooling.facts import gather
 from review_tooling.suggest import draft, run as job, sign
 from pytest_bdd import scenarios, then
 
@@ -202,7 +204,9 @@ def _case_triage_is_signed_by_the_suggester_key(tmp_path, monkeypatch):
     finally:
         signer.close()
     assert made in objects and key in objects and len(objects) == 3  # triage, its signature, the key
-    assert sg.cid(objects[made]) == made
+    alg = made.split(":")[1].removeprefix("sha2-")
+    digest = gather.HASHES[alg](objects[made]).digest()
+    assert made == f"pub:sha2-{alg}:" + base64.b32encode(digest).decode().lower().rstrip("=")
 
 
 @then("a claude code session can draft in place of the api")

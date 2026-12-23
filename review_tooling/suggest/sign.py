@@ -21,8 +21,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from review_tooling.facts.gather import pub_binary, require_pub, store_binary
-from review_tooling.suggest import DIR, KEYS, MODEL, SuggestError, cid, filename, keys
+from review_tooling.facts.gather import GatherError, pub_binary, require_pub, store_add, store_binary
+from review_tooling.suggest import DIR, KEYS, MODEL, SuggestError, filename, keys
 
 PURPOSE = "authored"
 
@@ -145,20 +145,21 @@ class Signer:
         config = self.root / ".publet" / "config"
         config.write_text("".join(f"author={self.key}\n" if line.startswith("author=") else line + "\n"
                                   for line in config.read_text().splitlines()))
-        self.add(key_object_path(self.key).read_bytes())
+        # The key object is held under the name `author` gives it (sha2-384 for an ML-DSA-87 key).
+        self.add(key_object_path(self.key).read_bytes(), self.key)
         self.made: list[str] = []
 
-    def add(self, data: bytes) -> None:
-        out = subprocess.run([self.store, "--store=.publet/objects.redb", "add"], cwd=self.root,
-                             input=data, capture_output=True)
-        if out.returncode != 0:
-            raise SuggestError(f"pub-store add: {out.stderr.decode().strip()}")
+    def add(self, data: bytes, name: str | None = None) -> str:
+        """Hold `data` in the workspace; the name it is held under (Sustenaut/publet#184)."""
+        try:
+            return store_add(self.store, self.root, data, name)
+        except GatherError as e:
+            raise SuggestError(str(e)) from None
 
     def sign(self, created: str, target: str, value: dict) -> str:
-        """Sign one triage; its identifier."""
+        """Sign one triage; its identifier, as pub-store names it."""
         data = triage(self.key, created, target, value)
-        ident = cid(data)
-        self.add(data)
+        ident = self.add(data)
         run(self.pub, self.root, "sign", f"--created={created}", f"--purpose={PURPOSE}", f"--target={ident}")
         self.made.append(ident)
         return ident
