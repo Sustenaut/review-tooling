@@ -8,7 +8,7 @@
       "sonar-args": "-Dsonar.sources=review_tooling,review-site/review"
     },
     "release": {
-      "pubrel": "0.10.2"
+      "pubrel": "0.10.3"
     }
   },
   "protect": {
