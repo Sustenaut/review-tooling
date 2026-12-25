@@ -1,4 +1,0 @@
-{
-  "category": "fixed",
-  "change": "facts gather and suggest hold each object under its own name with pub-store add --name (the publet-cli release after v0.8.0), so a sha2-384 object is held once; suggest names a triage as pub-store does, not always by sha2-256. An earlier pub-store still works for sha2-256 objects."
-}
