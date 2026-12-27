@@ -260,10 +260,10 @@ pubbase==0.3.0 \
     --hash=sha256:c02e38cbd63b93464e8520414e72b82eeae604a3769d4140c87a0db1c30490c6
 pubint==0.28.0 \
     --hash=sha256:0bb3b438d49dda44ea9688a7f9008dd502841bada74a47a3729ba19cfcf9c982
-pubrules==0.75.2 \
-    --hash=sha256:e396438eedffb1d7a8e538466f37b3de7b79f267acac1a98e239b8cbca8d3c95
-pubtestrules==0.4.0 \
-    --hash=sha256:1f08bd47ffd00780af0aadd21b588608e357d335c931e00f5f184dfbbd2c9143
+pubrules==0.77.0 \
+    --hash=sha256:b85bf66cbcee481031398cfb4ddfb054b95894ba5da12ca3ccacb95efa73efba
+pubtestrules==0.8.13 \
+    --hash=sha256:f7b7a675ff4a367c7daa3768e2f9b2a424d658db2219ea9730be6dd6d353042d
 Pygments==2.21.1 \
     --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6 \
     --hash=sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d
