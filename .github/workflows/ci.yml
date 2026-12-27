@@ -21,7 +21,7 @@ jobs:
   # each event, each pubrules' own reusable workflow at the same commit,
   # and `passed` (ci / passed), the check a ruleset requires.
   ci:
-    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@caa5415a6554456e0560b5d10f12c98010692c5d # v0.77.0
+    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@46a01b618b449e759fa66daf11a156ac9203ee28 # v0.78.0
     with:
       plan: |
         {
@@ -85,8 +85,8 @@ jobs:
   release:
     needs: ci
     if: ${{ !cancelled() && needs.ci.result == 'success' }}
-    uses: Sustenaut/pubrel/.github/workflows/release.yml@65a632e36a91b3e272b6f4bf90167181b51a8341 # v0.10.3
-    with: {"pubrel-version": "v0.10.3"}
+    uses: Sustenaut/pubrel/.github/workflows/release.yml@167b9a9d26e3443928a2953d0406efec563fc256 # v0.11.2
+    with: {"pubrel-version": "v0.11.2"}
     secrets: { RELEASE_APP_CLIENT_ID: '${{ secrets.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_CLIENT_ID }}', RELEASE_APP_KEY: '${{ secrets.RELEASE_APP_KEY }}' }
     permissions:
       contents: write
