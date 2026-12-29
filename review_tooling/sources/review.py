@@ -160,6 +160,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
@@ -173,9 +174,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/extracts":
             self.send(200, json.dumps(rows(sources.registry(self.registry_path))).encode(), "application/json")
         elif path.startswith("/pdf/") and path.endswith(".pdf"):
-            sha = path[5:-4]
-            pdf = self.papers / f"{sha}.pdf"
-            if len(sha) == 64 and all(c in "0123456789abcdef" for c in sha) and pdf.exists():
+            # Picked from the folder's own listing: the request names a paper, never a path.
+            pdf = next((p for p in self.papers.glob("*.pdf") if p.stem == path[5:-4]), None)
+            if pdf is not None:
                 self.send(200, pdf.read_bytes(), "application/pdf")
             else:
                 self.send(404, b"no such PDF", "text/plain")

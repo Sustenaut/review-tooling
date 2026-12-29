@@ -72,6 +72,8 @@ def triage(author: str, created: str, target: str, value: dict) -> bytes:
 
 
 def secret_path(model: str = MODEL) -> Path:
+    """Never read from keys.json: a file in the repository must not choose
+    which of the person's files is read."""
     return Path.home() / ".config" / "sustenaut" / f"suggester-{model}.key"
 
 
@@ -133,7 +135,7 @@ class Signer:
         if secret is None:
             secret = os.environ.get("SUGGESTER_KEY")
         if not secret:
-            path = Path(os.path.expanduser(known["secret"]))
+            path = secret_path(model)
             if not path.exists():
                 raise SuggestError(f"the suggester key's secret is in neither $SUGGESTER_KEY nor {path}")
             secret = path.read_text()

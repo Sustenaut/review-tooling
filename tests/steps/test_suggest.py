@@ -209,6 +209,17 @@ def _case_triage_is_signed_by_the_suggester_key(tmp_path, monkeypatch):
     assert made == f"pub:sha2-{alg}:" + base64.b32encode(digest).decode().lower().rstrip("=")
 
 
+@then("a keys.json naming another file as the secret is not followed")
+def another_secret_file_is_not_followed(tmp_path, monkeypatch):
+    other = tmp_path / "other"
+    other.write_text("not the suggester's secret")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("SUGGESTER_KEY", raising=False)
+    monkeypatch.setattr(sign, "keys", lambda: {sg.MODEL: {"key": "k", "secret": str(other)}})
+    with pytest.raises(sg.SuggestError, match="neither"):
+        sign.Signer()
+
+
 @then("a claude code session can draft in place of the api")
 def a_claude_code_session_can_draft_in_place_of_the_api(tmp_path, monkeypatch):
     monkeypatch.setenv("FACTS_NOW", "2026-10-29T00:00:00Z")

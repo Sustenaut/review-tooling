@@ -26,3 +26,6 @@ Feature: The suggestion job (tools/suggest/): grouping, drafting into the review
 
   Scenario: A claude code session can draft in place of the api
     Then a claude code session can draft in place of the api
+
+  Scenario: The secret's place is not taken from keys.json
+    Then a keys.json naming another file as the secret is not followed
