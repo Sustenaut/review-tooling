@@ -40,7 +40,7 @@
   "exceptions": [
     {
       "rule": "TEST-04",
-      "reason": "86 scenarios had no When on the move from pubrules 0.43.0, before the rule, and still do on 2026-12-29; give each its one action, on pubtest's steps",
+      "reason": "86 scenarios had no When on the move from pubrules 0.43.0, before the rule, and 95 have none on 2026-12-29; give each its one action, on pubtest's steps",
       "until": "2027-03-31"
     }
   ],
