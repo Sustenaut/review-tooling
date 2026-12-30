@@ -1,4 +1,0 @@
-{
-  "category": "security",
-  "change": "The paper check page picks a PDF from its folder's own listing and sends nosniff; the suggester's secret is read from its fixed place, never from a path in keys.json."
-}

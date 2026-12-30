@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "review-tooling 0.2.2 is released as v0.2.2 from commit 8c887a57f62f48ba09aa646b771074755cbd525a.",
+      "content": "review-tooling 0.2.3 is released as v0.2.3 from commit 53f1ff69af1df27788a4a546fd50366d0208ac4c.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "review-tooling",
-            "0.2.2",
+            "0.2.3",
             "",
             "",
-            "v0.2.2",
-            "8c887a57f62f48ba09aa646b771074755cbd525a"
+            "v0.2.3",
+            "53f1ff69af1df27788a4a546fd50366d0208ac4c"
           ]
         ]
       },
-      "scope": "the published release v0.2.2 of review-tooling",
+      "scope": "the published release v0.2.3 of review-tooling",
       "sources": [
         {
           "ref": "review-tooling",
-          "revision": "8c887a57f62f48ba09aa646b771074755cbd525a"
+          "revision": "53f1ff69af1df27788a4a546fd50366d0208ac4c"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "review-tooling 0.2.2 was released on 2026-12-25 from commit 8c887a57f62f48ba09aa646b771074755cbd525a with these changes.",
+      "content": "review-tooling 0.2.3 was released on 2026-12-30 from commit 53f1ff69af1df27788a4a546fd50366d0208ac4c with these changes.",
       "data": {
         "columns": [
           {
@@ -57,25 +57,25 @@
         ],
         "rows": [
           [
-            "fixed",
-            "facts gather and suggest hold each object under its own name with pub-store add --name (the publet-cli release after v0.8.0), so a sha2-384 object is held once; suggest names a triage as pub-store does, not always by sha2-256. An earlier pub-store still works for sha2-256 objects."
+            "security",
+            "The paper check page picks a PDF from its folder's own listing and sends nosniff; the suggester's secret is read from its fixed place, never from a path in keys.json."
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.2.2 of review-tooling",
+      "scope": "the published release v0.2.3 of review-tooling",
       "sources": [
         {
           "ref": "review-tooling",
-          "revision": "8c887a57f62f48ba09aa646b771074755cbd525a"
+          "revision": "53f1ff69af1df27788a4a546fd50366d0208ac4c"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "review-tooling 0.2.2 passed these security checks before release on 2026-12-25.",
+      "content": "review-tooling 0.2.3 passed these security checks before release on 2026-12-30.",
       "data": {
         "columns": [
           {
@@ -107,44 +107,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/51696494205"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/52699681490"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "0afae9c8055fd140cb10c39d224685fb51b0bcf359078fc29dcaf35dc46ab44f"
+            "45d68d114d9f5d2e7f2c88345ced30c0d0af0993f3e8237cc225b1825d8fd9b4"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "8c887a57f62f48ba09aa646b771074755cbd525a"
+            "53f1ff69af1df27788a4a546fd50366d0208ac4c"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "8c887a57f62f48ba09aa646b771074755cbd525a"
+            "53f1ff69af1df27788a4a546fd50366d0208ac4c"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.2.2 of review-tooling",
+      "scope": "the published release v0.2.3 of review-tooling",
       "sources": [
         {
           "ref": "review-tooling",
-          "revision": "8c887a57f62f48ba09aa646b771074755cbd525a"
+          "revision": "53f1ff69af1df27788a4a546fd50366d0208ac4c"
         }
       ]
     }
   },
-  "created": "2026-12-25T00:00:00Z",
+  "created": "2026-12-30T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
