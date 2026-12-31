@@ -1,0 +1,4 @@
+{
+  "category": "internal",
+  "change": "The corpus moves to its Cloud KMS ML-DSA-87 release key (release-review-tooling-schryer) and attests its legacy Ed25519 objects with it"
+}
